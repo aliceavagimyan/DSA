@@ -1,0 +1,234 @@
+#ifndef __SET_HPP__
+#define __SET_HPP__
+
+#include <cstddef>
+#include <utility>
+#include <iostream>
+#include <queue>
+#include <stack>
+
+template <typename Data>
+class Set
+{
+public:
+    typedef Data value_type;
+    typedef Data key_type;
+    typedef Data& reference;
+    typedef const Data& const_reference;
+    typedef Data* pointer;
+    typedef const Data* const_pointer;
+    typedef std::ptrdiff_t difference_type;
+    typedef std::size_t size_type;  
+
+
+    struct Node {
+        Node(const Data& data1 = Data(),
+                Node* parent1 = NULL,
+                Node* left1   = NULL,
+                Node* right1  = NULL,
+                int height1    = 1) 
+            : data(data1) , parent(parent1), left(left1), right(right1), height(height1) {}
+
+        Data data;
+        Node* parent;
+        Node* left;
+        Node* right;
+        int height;
+    };
+    
+    class const_iterator {
+        friend class Set<Data>;
+
+    private:
+        static Node* minNode(Node* p);
+        static Node* maxNode(Node* p);
+
+
+    public:
+        const_iterator();
+        const_iterator(const const_iterator& rhv);
+        ~const_iterator();
+
+        const_reference operator*() const;
+        const_pointer operator->()  const;
+        
+        const_iterator& operator=(const const_iterator& rhv);
+        const_iterator& operator++();
+        const_iterator operator++(int);
+        const_iterator& operator--();
+        const_iterator  operator--(int);
+
+        bool operator==(const const_iterator&) const;
+        bool operator!=(const const_iterator&) const; 
+
+    private:
+        explicit const_iterator(Node* p);
+        void createLeft(const value_type& value);
+        void createRight(const value_type& value);
+        const_iterator& moveLeft();
+        const_iterator& moveRight();
+        const_iterator& moveParent();
+
+    private:
+        Node* ptr_;
+    };
+
+    class iterator : public const_iterator {
+        friend class Set<Data>;
+    public:
+        iterator();
+        iterator(const iterator& rhv);
+        ~iterator();
+        
+        iterator& operator=(const iterator& rhv);
+
+        reference operator*();
+        pointer operator->();
+
+        bool operator==(const iterator& rhv) const;
+        bool operator!=(const iterator& rhv) const;
+
+        iterator& operator++(); 
+        iterator  operator++(int);
+        iterator& operator--();
+        iterator  operator--(int);
+
+    private:
+        explicit iterator(Node* p);
+        iterator firstLeftParent()  const;
+        iterator firstRightParent() const;
+        iterator& moveLeft();
+        iterator& moveRight();
+        iterator& moveParent();
+
+    };
+
+    class const_reverse_iterator {
+        friend class Set<Data>;
+    public:
+        const_reverse_iterator();
+        const_reverse_iterator(const const_reverse_iterator& rhv);
+        ~const_reverse_iterator();
+
+        const_reference operator*() const;
+        const_pointer operator->()  const;
+        
+        const_reverse_iterator& operator=(const const_reverse_iterator& rhv);
+        const_reverse_iterator& operator++();
+        const_reverse_iterator operator++(int);
+        const_reverse_iterator& operator--();
+        const_reverse_iterator  operator--(int);
+
+
+        bool operator==(const const_reverse_iterator& rhv) const;
+        bool operator!=(const const_reverse_iterator& rhv) const;
+
+    private:
+        explicit const_reverse_iterator(const const_iterator& it);
+        const_iterator current_;
+    };
+
+    class reverse_iterator : public const_reverse_iterator {
+        friend class Set<Data>;
+    public:   
+        reverse_iterator();
+        reverse_iterator(const reverse_iterator& rhv);
+        ~reverse_iterator();
+
+        reference operator*();
+        pointer operator->();
+
+        reverse_iterator& operator=(const reverse_iterator& rhv);
+        reverse_iterator& operator++();
+        reverse_iterator operator++(int);
+        reverse_iterator& operator--();
+        reverse_iterator  operator--(int);
+
+    private:
+        explicit reverse_iterator(const iterator& it);
+    };
+
+public:
+    Set();
+    template <class InputIterator>
+    Set(InputIterator first, InputIterator last);
+    Set(const Set<Data>& rhv);
+    Set& operator=(const Set<Data>& rhv);
+    ~Set();
+
+    std::pair<iterator, bool> insert(const value_type& value);
+    template <typename InputIterator>
+    void insert(InputIterator first, InputIterator last);
+    iterator insert(iterator pos, const value_type& value);
+
+    bool operator==(const Set<Data>& rhv) const;
+    bool operator!=(const Set<Data>& rhv) const;
+    bool operator<(const Set<Data>& rhv)  const;
+    bool operator>(const Set<Data>& rhv)  const;
+    bool operator<=(const Set<Data>& rhv) const;
+    bool operator>=(const Set<Data>& rhv) const;
+
+    void erase(iterator position);
+    void erase(iterator first, iterator last);
+    size_type erase(const key_type& key) ;
+
+    size_type size() const;
+    bool empty()     const;
+    iterator begin() const;
+    iterator end()   const;
+    reverse_iterator rbegin() const;
+    reverse_iterator rend()   const;
+    
+    iterator rootIt();
+    
+    iterator find(const key_type& key) const;
+    iterator lower_bound(const key_type& key) const;
+    iterator upper_bound(const key_type& key) const;
+    size_type count(const key_type& key) const;
+    std::pair<iterator, iterator> equal_range(const key_type& key) const;
+
+
+    void printInOrder(std::ostream& out) const;
+    void printPreOrder(std::ostream& out) const;
+    void printPostOrder(std::ostream& out) const;
+    void printLevelOrder(std::ostream& out) const;
+   
+    void printInOrderIterative(std::ostream& out) const;
+    void printPostOrderIterative(std::ostream& out) const;
+    void printPreOrderIterative(std::ostream& out) const;
+
+private:
+    void printInOrder(Node* node, std::ostream& out) const;
+    void printPreOrder(Node* node, std::ostream& out) const;
+    void printPostOrder(Node* node, std::ostream& out) const;
+    void rotateHelper(Node* a, Node* b, Node* T2);
+    
+    Node* copyHelper(const Node* rhv, const Node* rhvSentinel);
+    void createSentinel();
+    void attachSentinel();
+
+    void clear(Node* p);
+    size_type countNodes(Node* node) const;
+    int height(Node* node) const;
+    int getBalance(Node* node) const;
+    void updateHeight(Node* node) const;
+    void reBalance(Node* p);
+
+    Node* rotateLeft(Node* a);
+    Node* rotateRight(Node* a);
+    Node* balance(Node* p);
+    bool goDownAndInsert(iterator& it, const value_type& value);
+    void goUp(iterator& it, const value_type& x);
+    std::pair<typename Set<Data>::iterator, bool> insertHelper(iterator it, const value_type& value);
+    void transplant(Node* x, Node* y);
+
+
+private:
+    Node* root_;
+    Node* sentinel_;
+
+};
+
+#include "../templates/Set.cpp"
+
+#endif /// __SET_HPP__
